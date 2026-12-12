@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Muscle 3D" />
+  <meta name="theme-color" content="#07090f" />
+  <title>3D Muscle Atlas</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+  <!-- Three.js & OrbitControls via CDN with clean fallback handling -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="theme-male">
+  <!-- Full-screen 3D Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Artistic SVG Tether Layer linking tapped 3D muscle point to Floating Card -->
+  <svg id="tether-svg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="glow-filter" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3.5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <polyline id="tether-line-glow" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow-filter)" opacity="0.65" />
+    <polyline id="tether-line" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <circle id="tether-anchor-outer" r="9" fill="none" stroke-width="1.5" opacity="0.7" />
+    <circle id="tether-anchor-inner" r="4" />
+    <circle id="tether-card-dot" r="3.5" />
+  </svg>
+
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div class="brand-row">
+      <div class="brand-title-wrap">
+        <span class="brand-badge" id="ui-badge">3D ANATOMY</span>
+        <h1 id="ui-title">Muscle Atlas</h1>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-search-toggle" class="icon-btn" aria-label="Search muscles" title="Search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button id="btn-lang" class="lang-btn" aria-label="Switch Language">
+          <span id="lang-label">عربي</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Male / Female Segmented Tab -->
+    <div class="gender-tabs" role="tablist">
+      <button id="tab-male" class="gender-tab active" data-gender="male" role="tab" aria-selected="true">
+        <span class="tab-dot male-dot"></span>
+        <span id="ui-male-tab">Male</span>
+      </button>
+      <button id="tab-female" class="gender-tab" data-gender="female" role="tab" aria-selected="false">
+        <span class="tab-dot female-dot"></span>
+        <span id="ui-female-tab">Female</span>
+      </button>
+    </div>
+
+    <!-- Collapsible Quick Search Bar -->
+    <div id="search-drawer" class="search-drawer hidden">
+      <input type="text" id="muscle-search-input" placeholder="Search any muscle (e.g., Masseter, Rear Delt, Soleus)..." autocomplete="off" />
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </header>
+
+  <!-- Hint pill when nothing selected -->
+  <div id="hint-pill" class="hint-pill">
+    <span class="pulse-ring"></span>
+    <span id="ui-hint">Tap any muscle on the 3D body • Drag to rotate • Pinch to zoom</span>
+  </div>
+
+  <!-- Artistic Floating Linked Muscle Card -->
+  <aside id="muscle-card" class="muscle-card hidden" aria-live="polite">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span id="card-region" class="card-region">SHOULDER • ANTERIOR</span>
+        <h2 id="card-muscle-name">Anterior Deltoid</h2>
+        <p id="card-muscle-sub" class="card-muscle-sub">Front Shoulder Head</p>
+      </div>
+      <button id="btn-close-card" class="close-btn" aria-label="Close">✕</button>
+    </div>
+
+    <p id="card-function" class="card-function">
+      Flexes and internally rotates the arm forward; primary driver in overhead and incline pressing.
+    </p>
+
+    <!-- Gym vs Home Switcher -->
+    <div class="env-tabs">
+      <button id="env-gym" class="env-tab active" data-env="gym">
+        <span class="env-icon">🏋️</span>
+        <span id="ui-gym-tab">Gym (Best → 4th)</span>
+      </button>
+      <button id="env-home" class="env-tab" data-env="home">
+        <span class="env-icon">🏠</span>
+        <span id="ui-home-tab">Home (Best → 4th)</span>
+      </button>
+    </div>
+
+    <!-- Ranked Exercise List -->
+    <ol id="exercise-list" class="exercise-list"></ol>
+  </aside>
+
+  <!-- Bottom Camera Quick Controls -->
+  <nav class="bottom-controls" aria-label="Camera views">
+    <button class="cam-btn active" data-view="front" id="cam-front">Front</button>
+    <button class="cam-btn" data-view="back" id="cam-back">Back</button>
+    <button class="cam-btn" data-view="head" id="cam-head">Head & Neck</button>
+    <button class="cam-btn" data-view="legs" id="cam-legs">Legs</button>
+    <button class="cam-btn" data-view="reset" id="cam-reset">Reset</button>
+  </nav>
+
+  <script src="./muscles-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

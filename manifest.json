@@ -1,0 +1,24 @@
+{
+  "name": "3D Muscle Atlas — Interactive Anatomy & Training",
+  "short_name": "Muscle 3D",
+  "description": "Interactive 3D male and female T-pose muscular anatomy explorer with ranked Gym and Home exercises in English and Arabic.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07090f",
+  "theme_color": "#07090f",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

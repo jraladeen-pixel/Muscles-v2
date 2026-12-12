@@ -1,0 +1,535 @@
+:root {
+  --bg-deep: #06080f;
+  --bg-radial: #0f172a;
+  --accent: #38bdf8;
+  --accent-strong: #0284c7;
+  --accent-glow: rgba(56, 189, 248, 0.42);
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-border: rgba(56, 189, 248, 0.35);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --glass-bg: rgba(10, 15, 28, 0.78);
+  --safe-top: env(safe-area-inset-top, 12px);
+  --safe-bottom: env(safe-area-inset-bottom, 14px);
+}
+
+body.theme-male {
+  --bg-radial: #0b192f;
+  --accent: #38bdf8;
+  --accent-strong: #0ea5e9;
+  --accent-glow: rgba(56, 189, 248, 0.48);
+  --accent-soft: rgba(56, 189, 248, 0.15);
+  --accent-border: rgba(56, 189, 248, 0.38);
+}
+
+body.theme-female {
+  --bg-radial: #230d1e;
+  --accent: #f472b6;
+  --accent-strong: #ec4899;
+  --accent-glow: rgba(244, 114, 182, 0.48);
+  --accent-soft: rgba(244, 114, 182, 0.15);
+  --accent-border: rgba(244, 114, 182, 0.38);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, var(--bg-radial) 0%, var(--bg-deep) 78%);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  transition: background 0.45s ease;
+  user-select: none;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* Artistic SVG Tether Overlay */
+#tether-svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 8;
+}
+
+#tether-line, #tether-line-glow, #tether-anchor-outer {
+  stroke: var(--accent);
+  transition: stroke 0.35s ease;
+}
+
+#tether-anchor-inner, #tether-card-dot {
+  fill: var(--accent);
+  transition: fill 0.35s ease;
+}
+
+/* Top HUD */
+.top-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  padding: calc(var(--safe-top) + 8px) 16px 10px;
+  background: linear-gradient(180deg, rgba(6, 8, 15, 0.88) 0%, rgba(6, 8, 15, 0.45) 75%, rgba(6, 8, 15, 0) 100%);
+  pointer-events: none;
+}
+
+.top-hud > * {
+  pointer-events: auto;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-title-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+#ui-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn, .lang-btn {
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.icon-btn {
+  width: 36px;
+}
+
+.lang-btn {
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.icon-btn:active, .lang-btn:active {
+  transform: scale(0.94);
+}
+
+/* Gender Tabs */
+.gender-tabs {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  max-width: 340px;
+}
+
+.gender-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: all 0.28s ease;
+}
+
+.gender-tab.active {
+  background: var(--accent-soft);
+  color: #ffffff;
+  box-shadow: 0 0 18px var(--accent-glow), inset 0 0 0 1px var(--accent-border);
+}
+
+.tab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.male-dot {
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.female-dot {
+  background: #f472b6;
+  box-shadow: 0 0 8px #f472b6;
+}
+
+/* Search Drawer */
+.search-drawer {
+  margin-top: 10px;
+  max-width: 420px;
+  background: var(--glass-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  padding: 8px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.search-drawer.hidden {
+  display: none;
+}
+
+#muscle-search-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+
+#muscle-search-input:focus {
+  border-color: var(--accent);
+}
+
+.search-results {
+  max-height: 185px;
+  overflow-y: auto;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: none;
+  color: var(--text-main);
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.search-item:hover, .search-item:active {
+  background: var(--accent-soft);
+}
+
+.search-item small {
+  color: var(--accent);
+  font-size: 11px;
+}
+
+/* Bottom Hint Pill */
+.hint-pill {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 56px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--accent-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 12px;
+  color: var(--text-main);
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.3s ease;
+}
+
+.hint-pill.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pulse-ring {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  70% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+/* Artistic Floating Linked Muscle Card */
+.muscle-card {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 54px);
+  left: 14px;
+  right: 14px;
+  max-width: 430px;
+  margin: 0 auto;
+  z-index: 12;
+  background: linear-gradient(155deg, rgba(13, 19, 36, 0.88) 0%, rgba(7, 10, 20, 0.94) 100%);
+  border: 1px solid var(--accent-border);
+  border-radius: 20px;
+  padding: 14px 15px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 24px var(--accent-glow);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, border-color 0.35s ease;
+}
+
+.muscle-card.hidden {
+  opacity: 0;
+  transform: translateY(22px) scale(0.97);
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .muscle-card {
+    left: auto;
+    right: 26px;
+    bottom: auto;
+    top: 112px;
+    width: 390px;
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-region {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+#card-muscle-name {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.card-muscle-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.card-function {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.42;
+  color: #cbd5e1;
+}
+
+/* Gym vs Home Tabs */
+.env-tabs {
+  margin-top: 11px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.env-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 8px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.env-tab.active {
+  background: var(--accent);
+  color: #04070d;
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+/* Ranked Exercises */
+.exercise-list {
+  list-style: none;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 175px;
+  overflow-y: auto;
+  padding-inline-end: 2px;
+}
+
+.exercise-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.exercise-item.rank-1 {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.rank-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text-main);
+  flex-shrink: 0;
+}
+
+.exercise-item.rank-1 .rank-badge {
+  background: var(--accent);
+  color: #050811;
+}
+
+.exercise-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.exercise-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.exercise-cue {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+/* Bottom Camera Navigation */
+.bottom-controls {
+  position: fixed;
+  bottom: var(--safe-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+}
+
+.cam-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.cam-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
