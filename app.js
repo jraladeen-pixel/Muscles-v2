@@ -1,4 +1,4 @@
-// 3D Heroic Muscle Atlas — Three.js Interactive T-Pose Male & Female Anatomy
+// 3D Heroic Muscle Atlas — High-Detail Sculpted T-Pose Male & Female Anatomy
 (function () {
   "use strict";
 
@@ -29,114 +29,178 @@
   const tetherAnchorInner = document.getElementById("tether-anchor-inner");
   const tetherCardDot = document.getElementById("tether-card-dot");
 
-  // Three.js Setup
+  // Three.js Scene & Renderer
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.set(0, 1.08, 4.35);
+  const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 1.06, 4.15);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.18;
   container.appendChild(renderer.domElement);
 
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.065;
-  controls.target.set(0, 1.04, 0);
-  controls.minDistance = 1.35;
-  controls.maxDistance = 6.8;
+  controls.target.set(0, 1.03, 0);
+  controls.minDistance = 1.15;
+  controls.maxDistance = 6.5;
   controls.maxPolarAngle = Math.PI * 0.92;
   controls.minPolarAngle = Math.PI * 0.08;
 
-  // Cinematic 3-Point Studio Lighting (Heroic Sculpt)
-  const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.55);
+  // Dramatic Heroic Studio Lighting
+  const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.48);
   scene.add(ambientLight);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
-  keyLight.position.set(2.4, 3.6, 3.2);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+  keyLight.position.set(2.2, 3.8, 3.0);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.25);
-  rimLight.position.set(-2.8, 2.5, -2.8);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.4);
+  rimLight.position.set(-2.6, 2.4, -2.6);
   scene.add(rimLight);
 
-  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
-  fillLight.position.set(-2.2, 0.8, 2.5);
+  const secondaryRim = new THREE.DirectionalLight(0x38bdf8, 0.75);
+  secondaryRim.position.set(2.5, 1.5, -2.5);
+  scene.add(secondaryRim);
+
+  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.52);
+  fillLight.position.set(-2.0, 0.9, 2.4);
   scene.add(fillLight);
 
-  // Subtle Sci-Fi Pedestal Ring beneath feet
-  const ringGeo = new THREE.RingGeometry(0.55, 0.62, 64);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 });
+  // Futuristic Pedestal Ring
+  const ringGeo = new THREE.RingGeometry(0.52, 0.58, 72);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.5 });
   const pedestalRing = new THREE.Mesh(ringGeo, ringMat);
   pedestalRing.rotation.x = -Math.PI / 2;
-  pedestalRing.position.y = 0.005;
+  pedestalRing.position.y = 0.004;
   scene.add(pedestalRing);
 
-  const innerDiscGeo = new THREE.CircleGeometry(0.55, 64);
-  const innerDiscMat = new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.5 });
-  const innerDisc = new THREE.Mesh(innerDiscGeo, innerDiscMat);
-  innerDisc.rotation.x = -Math.PI / 2;
-  innerDisc.position.y = 0.002;
-  scene.add(innerDisc);
+  const innerRingGeo = new THREE.RingGeometry(0.36, 0.38, 72);
+  const innerRingMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.25 });
+  const innerPedestalRing = new THREE.Mesh(innerRingGeo, innerRingMat);
+  innerPedestalRing.rotation.x = -Math.PI / 2;
+  innerPedestalRing.position.y = 0.003;
+  scene.add(innerPedestalRing);
 
-  // Procedural Muscle Striation Texture (realistic fibrous grain)
-  function createMuscleFiberTexture() {
-    const c = document.createElement("canvas");
-    c.width = 256;
-    c.height = 256;
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = "#b84a4a";
-    ctx.fillRect(0, 0, 256, 256);
+  // High-resolution procedural muscle fiber + normal bump textures
+  function createMuscleTextures() {
+    const colorCanvas = document.createElement("canvas");
+    colorCanvas.width = 512;
+    colorCanvas.height = 512;
+    const cCtx = colorCanvas.getContext("2d");
 
-    for (let y = 0; y < 256; y += 2) {
-      const shade = 155 + Math.floor(Math.sin(y * 0.35) * 28 + (Math.random() - 0.5) * 22);
-      ctx.fillStyle = `rgb(${shade}, ${Math.floor(shade * 0.34)}, ${Math.floor(shade * 0.36)})`;
-      ctx.fillRect(0, y, 256, 1.5);
+    const bumpCanvas = document.createElement("canvas");
+    bumpCanvas.width = 512;
+    bumpCanvas.height = 512;
+    const bCtx = bumpCanvas.getContext("2d");
+
+    cCtx.fillStyle = "#b8444a";
+    cCtx.fillRect(0, 0, 512, 512);
+    bCtx.fillStyle = "#808080";
+    bCtx.fillRect(0, 0, 512, 512);
+
+    // Striated muscle bundles
+    for (let y = 0; y < 512; y += 2) {
+      const wave = Math.sin(y * 0.22) * 0.55 + Math.sin(y * 0.65) * 0.45;
+      const r = Math.min(255, Math.max(90, Math.floor(178 + wave * 34 + (Math.random() - 0.5) * 18)));
+      const g = Math.floor(r * 0.31);
+      const b = Math.floor(r * 0.34);
+      cCtx.fillStyle = `rgb(${r},${g},${b})`;
+      cCtx.fillRect(0, y, 512, 2);
+
+      const bumpVal = Math.min(255, Math.max(0, Math.floor(128 + wave * 65)));
+      bCtx.fillStyle = `rgb(${bumpVal},${bumpVal},${bumpVal})`;
+      bCtx.fillRect(0, y, 512, 2);
     }
-    const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(2, 3);
-    return tex;
+
+    // Subtle fascia cross-sheen near ends
+    const grad = cCtx.createLinearGradient(0, 0, 512, 0);
+    grad.addColorStop(0, "rgba(235, 240, 248, 0.24)");
+    grad.addColorStop(0.14, "rgba(235, 240, 248, 0.0)");
+    grad.addColorStop(0.86, "rgba(235, 240, 248, 0.0)");
+    grad.addColorStop(1, "rgba(235, 240, 248, 0.24)");
+    cCtx.fillStyle = grad;
+    cCtx.fillRect(0, 0, 512, 512);
+
+    const mapTex = new THREE.CanvasTexture(colorCanvas);
+    mapTex.wrapS = THREE.RepeatWrapping;
+    mapTex.wrapT = THREE.RepeatWrapping;
+    mapTex.repeat.set(2, 2);
+
+    const bumpTex = new THREE.CanvasTexture(bumpCanvas);
+    bumpTex.wrapS = THREE.RepeatWrapping;
+    bumpTex.wrapT = THREE.RepeatWrapping;
+    bumpTex.repeat.set(2, 2);
+
+    return { mapTex, bumpTex };
   }
 
-  const fiberTexture = createMuscleFiberTexture();
+  const { mapTex, bumpTex } = createMuscleTextures();
 
-  // Materials
   function makeMuscleMaterial(tintHex) {
     return new THREE.MeshPhysicalMaterial({
       color: tintHex,
-      map: fiberTexture,
-      roughness: 0.42,
-      metalness: 0.06,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.38,
+      map: mapTex,
+      bumpMap: bumpTex,
+      bumpScale: 0.0045,
+      roughness: 0.38,
+      metalness: 0.05,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.32,
       emissive: new THREE.Color(0x000000),
       emissiveIntensity: 0.0
     });
   }
 
-  const tendonMat = new THREE.MeshStandardMaterial({
-    color: 0xd8dee9,
-    roughness: 0.5,
+  const fasciaMat = new THREE.MeshStandardMaterial({
+    color: 0xdbe3ee,
+    roughness: 0.45,
+    metalness: 0.08
+  });
+
+  const deepCoreMat = new THREE.MeshStandardMaterial({
+    color: 0x3b1820,
+    roughness: 0.65,
     metalness: 0.05
   });
 
-  const jointMat = new THREE.MeshStandardMaterial({
-    color: 0x64748b,
-    roughness: 0.55,
-    metalness: 0.1
-  });
-
-  // Store interactive meshes for raycasting
   let bodyGroup = new THREE.Group();
   scene.add(bodyGroup);
   let interactiveMeshes = [];
 
-  // Helper to create sculpted ellipsoid/capsule muscle bellies
+  // Custom sculpted organic muscle geometry (tapered teardrop/fusiform belly)
+  function createFusiformGeometry(taperTop = 0.45, taperBottom = 0.45, flattenZ = 1.0, archX = 0.0, archZ = 0.0) {
+    const geo = new THREE.SphereGeometry(1, 32, 26);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+
+      // Taper ends smoothly so muscles attach like real fusiform/pennate bellies instead of round balls
+      const t = (y + 1) * 0.5; // 0 at bottom, 1 at top
+      const taper = y >= 0
+        ? 1 - Math.pow(y, 1.7) * (1 - taperTop)
+        : 1 - Math.pow(-y, 1.7) * (1 - taperBottom);
+
+      x *= taper;
+      z *= taper * flattenZ;
+
+      // Subtle anatomical curvature around ribcage/limbs
+      const bend = (1 - y * y);
+      x += archX * bend;
+      z += archZ * bend;
+
+      pos.setXYZ(i, x, y, z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
   function addMusclePart(parent, {
     key,
     pos = [0, 0, 0],
@@ -144,35 +208,39 @@
     scale = [1, 1, 1],
     tint = 0xc94f54,
     mirrorX = false,
-    geoType = "sphere"
+    taperTop = 0.42,
+    taperBottom = 0.42,
+    flattenZ = 1.0,
+    archX = 0.0,
+    archZ = 0.0
   }) {
     const sides = mirrorX ? [-1, 1] : [1];
-    sides.forEach((side) => {
-      let geo;
-      if (geoType === "cylinder") {
-        geo = new THREE.CylinderGeometry(0.85, 1.0, 2.0, 24, 1);
-      } else if (geoType === "box") {
-        geo = new THREE.BoxGeometry(1.6, 1.6, 1.6, 4, 4, 4);
-      } else {
-        geo = new THREE.SphereGeometry(1, 28, 22);
-      }
+    const geo = createFusiformGeometry(taperTop, taperBottom, flattenZ, archX, archZ);
 
+    sides.forEach((side) => {
       const mat = makeMuscleMaterial(tint);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(pos[0] * side, pos[1], pos[2]);
       mesh.rotation.set(rot[0], rot[1] * side, rot[2] * side);
       mesh.scale.set(scale[0], scale[1], scale[2]);
       mesh.userData.muscleKey = key;
-      mesh.userData.baseColor = new THREE.Color(tint);
       parent.add(mesh);
       interactiveMeshes.push(mesh);
     });
   }
 
-  function addStaticPart(parent, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], mat = tendonMat, mirrorX = false }) {
+  function addStructuralPart(parent, {
+    pos = [0, 0, 0],
+    rot = [0, 0, 0],
+    scale = [1, 1, 1],
+    mat = fasciaMat,
+    mirrorX = false,
+    taperTop = 0.65,
+    taperBottom = 0.65
+  }) {
     const sides = mirrorX ? [-1, 1] : [1];
+    const geo = createFusiformGeometry(taperTop, taperBottom, 1.0, 0, 0);
     sides.forEach((side) => {
-      const geo = new THREE.SphereGeometry(1, 20, 16);
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(pos[0] * side, pos[1], pos[2]);
       mesh.rotation.set(rot[0], rot[1] * side, rot[2] * side);
@@ -181,137 +249,170 @@
     });
   }
 
-  // Build Heroic T-Pose Male or Athletic Heroic T-Pose Female Anatomy
+  // Build Heroic Superman-Proportioned Male & Athletic Heroic Female T-Pose Body
   function buildHeroicBody(gender) {
-    // Clear previous
     scene.remove(bodyGroup);
     bodyGroup = new THREE.Group();
     interactiveMeshes = [];
 
     const isMale = gender === "male";
 
-    // Proportions tuned for Heroic Superman-like Male vs Heroic Athletic Female (T-Pose)
-    const shoulderX = isMale ? 0.255 : 0.205;
-    const chestW = isMale ? 0.118 : 0.095;
-    const chestD = isMale ? 0.088 : 0.078;
-    const waistW = isMale ? 0.072 : 0.058;
-    const hipW = isMale ? 0.078 : 0.088;
-    const armScale = isMale ? 1.08 : 0.86;
+    // Heroic proportions: broad V-taper shoulders, chiseled waist, athletic limbs
+    const shoulderX = isMale ? 0.252 : 0.202;
+    const chestW = isMale ? 0.116 : 0.094;
+    const chestD = isMale ? 0.086 : 0.076;
+    const waistW = isMale ? 0.068 : 0.055;
+    const hipW = isMale ? 0.076 : 0.088;
+    const armScale = isMale ? 1.08 : 0.85;
     const legScale = isMale ? 1.05 : 0.96;
-    const neckW = isMale ? 0.048 : 0.038;
+    const neckW = isMale ? 0.047 : 0.037;
 
-    // Color variations for realistic anatomical separation
-    const cDeep = isMale ? 0xb8434a : 0xc24b58;
-    const cMid = isMale ? 0xcf5258 : 0xd65c68;
-    const cBright = isMale ? 0xdc6266 : 0xe06c76;
+    // Rich anatomical muscle shades for clear visual definition between adjacent heads
+    const cDeep = isMale ? 0xad3b44 : 0xb84252;
+    const cMid = isMale ? 0xc74b54 : 0xd05363;
+    const cBright = isMale ? 0xd95c64 : 0xde6675;
 
-    // --- 1. CRANIUM, JAW & NECK ---
-    // Cranium base
-    addStaticPart(bodyGroup, { pos: [0, 1.88, -0.005], scale: [0.074, 0.088, 0.086], mat: tendonMat });
-    // Facial mask / chin structure
-    addStaticPart(bodyGroup, { pos: [0, 1.825, 0.032], scale: [0.054, 0.062, 0.056], mat: tendonMat });
+    // --- INNER ANATOMICAL SKELETAL/CORE SUB-CHASSIS (prevents any gaps between muscles) ---
+    addStructuralPart(bodyGroup, { pos: [0, 1.46, 0.005], scale: [chestW * 0.92, 0.17, chestD * 0.82], mat: deepCoreMat, taperTop: 0.78, taperBottom: 0.62 });
+    addStructuralPart(bodyGroup, { pos: [0, 1.24, 0.004], scale: [waistW * 0.98, 0.14, 0.058], mat: deepCoreMat, taperTop: 0.85, taperBottom: 0.92 });
+    addStructuralPart(bodyGroup, { pos: [0, 1.07, -0.004], scale: [hipW * 0.94, 0.095, 0.066], mat: deepCoreMat, taperTop: 0.88, taperBottom: 0.72 });
+    // Linea Alba & Sternum Tendon Line (heroic center chest/ab groove)
+    addStructuralPart(bodyGroup, { pos: [0, 1.53, chestD * 0.94], scale: [0.006, 0.085, 0.012], mat: fasciaMat });
+    addStructuralPart(bodyGroup, { pos: [0, 1.28, 0.066], scale: [0.005, 0.135, 0.01], mat: fasciaMat });
+    // Clavicles (Collarbones)
+    addStructuralPart(bodyGroup, { pos: [isMale ? 0.11 : 0.09, 1.622, 0.048], rot: [0.08, -0.18, -0.1], scale: [isMale ? 0.105 : 0.085, 0.009, 0.011], mat: fasciaMat, mirrorX: true });
+    // Spine groove fascia
+    addStructuralPart(bodyGroup, { pos: [0, 1.42, -0.068], scale: [0.008, 0.24, 0.012], mat: fasciaMat });
 
-    // Temporalis (Temples / Upper Jaw)
+    // --- 1. HEAD, JAW & NECK ---
+    // Sculpted heroic cranium & brow/jaw
+    addStructuralPart(bodyGroup, { pos: [0, 1.885, -0.006], scale: [0.072, 0.086, 0.084], mat: fasciaMat, taperTop: 0.68, taperBottom: 0.78 });
+    addStructuralPart(bodyGroup, { pos: [0, 1.822, 0.032], scale: [isMale ? 0.051 : 0.044, 0.058, 0.054], mat: fasciaMat, taperTop: 0.85, taperBottom: 0.56 });
+    // Nose bridge & chin definition
+    addStructuralPart(bodyGroup, { pos: [0, 1.835, 0.078], rot: [-0.25, 0, 0], scale: [0.01, 0.022, 0.015], mat: fasciaMat });
+    addStructuralPart(bodyGroup, { pos: [0, 1.772, 0.058], scale: [isMale ? 0.024 : 0.019, 0.015, 0.022], mat: fasciaMat });
+
+    // Temporalis (Temples)
     addMusclePart(bodyGroup, {
       key: "temporalis",
-      pos: [0.066, 1.875, 0.015],
-      rot: [0.1, 0, -0.1],
-      scale: [0.018, 0.034, 0.036],
+      pos: [0.065, 1.876, 0.012],
+      rot: [0.08, 0, -0.08],
+      scale: [0.016, 0.034, 0.035],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.55,
+      taperBottom: 0.45
     });
 
     // Masseter (Jawline Angle)
     addMusclePart(bodyGroup, {
       key: "masseter",
-      pos: [0.052, 1.805, 0.032],
-      rot: [0.15, 0.2, -0.18],
-      scale: [0.018, 0.028, 0.025],
+      pos: [isMale ? 0.051 : 0.045, 1.802, 0.03],
+      rot: [0.14, 0.22, -0.16],
+      scale: [0.017, 0.027, 0.024],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.6,
+      taperBottom: 0.52
     });
 
-    // Sternocleidomastoid (Front/Side Neck)
+    // Sternocleidomastoid (SCM — Front/Side Neck V-bands)
     addMusclePart(bodyGroup, {
       key: "sternocleidomastoid",
-      pos: [neckW * 0.72, 1.71, 0.026],
-      rot: [0.22, 0.15, -0.26],
-      scale: [0.019 * (isMale ? 1.15 : 0.92), 0.068, 0.022],
+      pos: [neckW * 0.7, 1.708, 0.024],
+      rot: [0.22, 0.16, -0.25],
+      scale: [0.018 * (isMale ? 1.16 : 0.9), 0.068, 0.02],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.45,
+      taperBottom: 0.42
     });
 
-    // Splenius Capitis & Scalenes (Rear/Side Neck)
+    // Splenius Capitis & Scalenes (Posterior/Lateral Neck)
     addMusclePart(bodyGroup, {
       key: "splenius_scalenes",
-      pos: [neckW * 0.68, 1.72, -0.025],
-      rot: [-0.15, 0, -0.12],
-      scale: [0.024 * (isMale ? 1.15 : 0.92), 0.066, 0.026],
+      pos: [neckW * 0.66, 1.72, -0.026],
+      rot: [-0.14, 0, -0.11],
+      scale: [0.023 * (isMale ? 1.16 : 0.9), 0.066, 0.025],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.52,
+      taperBottom: 0.55
     });
 
-    // --- 2. TRAPEZIUS (UPPER, MID, LOWER) ---
+    // --- 2. TRAPEZIUS (UPPER, MIDDLE & RHOMBOIDS, LOWER) ---
     // Upper Trapezius (Heroic Collar Slope)
     addMusclePart(bodyGroup, {
       key: "upper_trapezius",
-      pos: [isMale ? 0.115 : 0.095, 1.645, -0.028],
-      rot: [0.18, 0, -0.48],
-      scale: [isMale ? 0.088 : 0.068, isMale ? 0.036 : 0.027, isMale ? 0.044 : 0.035],
+      pos: [isMale ? 0.112 : 0.092, 1.644, -0.026],
+      rot: [0.16, 0, -0.46],
+      scale: [isMale ? 0.086 : 0.066, isMale ? 0.035 : 0.026, isMale ? 0.042 : 0.034],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.42,
+      taperBottom: 0.55
     });
 
     // Middle Trapezius & Rhomboids
     addMusclePart(bodyGroup, {
       key: "mid_trapezius",
-      pos: [0.056, 1.54, -0.066],
-      rot: [0, 0.15, 0],
-      scale: [0.056, 0.068, 0.026],
+      pos: [0.054, 1.542, -0.066],
+      rot: [0, 0.16, 0],
+      scale: [0.055, 0.066, 0.024],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.55,
+      taperBottom: 0.55
     });
 
     // Lower Trapezius
     addMusclePart(bodyGroup, {
       key: "lower_trapezius",
-      pos: [0.036, 1.42, -0.062],
-      rot: [0.12, 0.1, 0.24],
-      scale: [0.042, 0.082, 0.022],
+      pos: [0.034, 1.422, -0.063],
+      rot: [0.1, 0.1, 0.25],
+      scale: [0.04, 0.082, 0.02],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.65,
+      taperBottom: 0.25
     });
 
-    // --- 3. CHEST (CLAVICULAR & STERNAL PECTORALS) & SERRATUS ---
-    // Clavicular Head (Upper Chest)
+    // --- 3. CHEST & SERRATUS ---
+    // Pectoralis Major (Clavicular / Upper Head)
     addMusclePart(bodyGroup, {
       key: "pectoralis_clavicular",
-      pos: [chestW * 0.78, 1.585, chestD * 0.76],
-      rot: [-0.22, 0.25, -0.18],
-      scale: [chestW * 0.82, 0.032, 0.034],
+      pos: [chestW * 0.76, 1.585, chestD * 0.78],
+      rot: [-0.2, 0.26, -0.16],
+      scale: [chestW * 0.8, 0.031, 0.033],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.5,
+      taperBottom: 0.6
     });
 
-    // Sternal Head (Main Chest Plate)
+    // Pectoralis Major (Sternal / Main Chest Plate)
     addMusclePart(bodyGroup, {
       key: "pectoralis_sternal",
-      pos: [chestW * 0.78, 1.515, chestD * 0.85],
-      rot: [0.08, 0.22, 0.05],
-      scale: [chestW * 0.88, isMale ? 0.066 : 0.058, isMale ? 0.042 : 0.046],
+      pos: [chestW * 0.76, 1.514, chestD * 0.86],
+      rot: [0.06, 0.22, 0.04],
+      scale: [chestW * 0.86, isMale ? 0.064 : 0.056, isMale ? 0.041 : 0.045],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.65,
+      taperBottom: 0.52
     });
 
     // Serratus Anterior (Rib Finger Strips)
     for (let i = 0; i < 3; i++) {
       addMusclePart(bodyGroup, {
         key: "serratus_anterior",
-        pos: [chestW * 1.12 - i * 0.008, 1.435 - i * 0.032, 0.026 - i * 0.005],
-        rot: [0, 0.35, -0.42],
-        scale: [0.024, 0.013, 0.034],
+        pos: [chestW * 1.08 - i * 0.008, 1.436 - i * 0.031, 0.028 - i * 0.005],
+        rot: [0, 0.36, -0.44],
+        scale: [0.024, 0.012, 0.034],
         tint: cBright,
-        mirrorX: true
+        mirrorX: true,
+        taperTop: 0.35,
+        taperBottom: 0.35
       });
     }
 
@@ -319,313 +420,365 @@
     // Latissimus Dorsi (Heroic V-Taper Wings)
     addMusclePart(bodyGroup, {
       key: "latissimus_dorsi",
-      pos: [isMale ? 0.125 : 0.102, 1.43, -0.036],
-      rot: [0.08, -0.25, 0.22],
-      scale: [isMale ? 0.068 : 0.052, 0.135, 0.042],
+      pos: [isMale ? 0.122 : 0.098, 1.428, -0.034],
+      rot: [0.08, -0.24, 0.23],
+      scale: [isMale ? 0.066 : 0.05, 0.136, 0.04],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.68,
+      taperBottom: 0.32
     });
 
     // Erector Spinae (Lower Back Twin Columns)
     addMusclePart(bodyGroup, {
       key: "erector_spinae",
-      pos: [0.032, 1.24, -0.054],
-      rot: [-0.06, 0, 0],
-      scale: [0.028, 0.115, 0.028],
+      pos: [0.03, 1.24, -0.054],
+      rot: [-0.05, 0, 0],
+      scale: [0.027, 0.115, 0.027],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.45,
+      taperBottom: 0.55
     });
 
     // --- 5. CORE (UPPER ABS, LOWER ABS, OBLIQUES) ---
-    // Upper Rectus Abdominis (2 rows of upper blocks)
-    [1.385, 1.32].forEach((yPos, idx) => {
+    // Upper Rectus Abdominis (Two upper pairs of sculpted blocks)
+    [1.388, 1.324].forEach((yPos, idx) => {
       addMusclePart(bodyGroup, {
         key: "rectus_abdominis_upper",
-        pos: [0.032, yPos, 0.066 - idx * 0.002],
+        pos: [0.031, yPos, 0.065 - idx * 0.002],
         rot: [0.04, 0.1, 0],
-        scale: [0.03, 0.028, 0.022],
+        scale: [0.029, 0.027, 0.021],
         tint: cBright,
-        mirrorX: true
+        mirrorX: true,
+        taperTop: 0.68,
+        taperBottom: 0.68
       });
     });
 
     // Lower Rectus Abdominis
-    [1.255, 1.185].forEach((yPos, idx) => {
+    [1.258, 1.186].forEach((yPos, idx) => {
       addMusclePart(bodyGroup, {
         key: "rectus_abdominis_lower",
-        pos: [0.028, yPos, 0.063 - idx * 0.004],
+        pos: [0.027, yPos, 0.062 - idx * 0.004],
         rot: [-0.05, 0.08, 0],
-        scale: [0.028, 0.032 - idx * 0.003, 0.02],
+        scale: [0.027, 0.031 - idx * 0.002, 0.019],
         tint: cMid,
-        mirrorX: true
+        mirrorX: true,
+        taperTop: 0.65,
+        taperBottom: 0.42
       });
     });
 
-    // External & Internal Obliques (Side Waist)
+    // External & Internal Obliques
     addMusclePart(bodyGroup, {
       key: "obliques",
-      pos: [waistW * 1.12, 1.27, 0.015],
+      pos: [waistW * 1.1, 1.27, 0.014],
       rot: [0.05, 0.1, -0.08],
-      scale: [0.034, 0.105, 0.054],
+      scale: [0.033, 0.106, 0.052],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.55,
+      taperBottom: 0.55
     });
 
     // --- 6. SHOULDERS & ROTATOR CUFF (T-POSE) ---
     const shY = 1.595;
-    // Anterior Deltoid (Front Cap)
+    // Anterior Deltoid
     addMusclePart(bodyGroup, {
       key: "anterior_deltoid",
-      pos: [shoulderX, shY - 0.005, 0.032],
-      rot: [0.15, 0.25, 0],
-      scale: [0.056 * armScale, 0.046 * armScale, 0.042 * armScale],
+      pos: [shoulderX, shY - 0.004, 0.031],
+      rot: [0.14, 0.25, 0],
+      scale: [0.055 * armScale, 0.045 * armScale, 0.041 * armScale],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.52,
+      taperBottom: 0.45
     });
 
-    // Lateral Deltoid (Outer Cap)
+    // Lateral Deltoid
     addMusclePart(bodyGroup, {
       key: "lateral_deltoid",
-      pos: [shoulderX + 0.022, shY + 0.01, -0.002],
-      rot: [0, 0, -0.15],
-      scale: [0.064 * armScale, 0.048 * armScale, 0.046 * armScale],
+      pos: [shoulderX + 0.022, shY + 0.011, -0.002],
+      rot: [0, 0, -0.14],
+      scale: [0.064 * armScale, 0.047 * armScale, 0.045 * armScale],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.55,
+      taperBottom: 0.42
     });
 
-    // Posterior Deltoid (Rear Cap)
+    // Posterior Deltoid
     addMusclePart(bodyGroup, {
       key: "posterior_deltoid",
-      pos: [shoulderX, shY - 0.005, -0.036],
-      rot: [-0.15, -0.25, 0],
-      scale: [0.056 * armScale, 0.044 * armScale, 0.04 * armScale],
+      pos: [shoulderX, shY - 0.004, -0.035],
+      rot: [-0.14, -0.25, 0],
+      scale: [0.055 * armScale, 0.043 * armScale, 0.039 * armScale],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.52,
+      taperBottom: 0.45
     });
 
-    // Infraspinatus & Teres Major/Minor (Rear Shoulder Blade Tie-In)
+    // Infraspinatus & Teres Major/Minor
     addMusclePart(bodyGroup, {
       key: "infraspinatus_teres",
-      pos: [shoulderX - 0.068, shY - 0.045, -0.052],
+      pos: [shoulderX - 0.066, shY - 0.044, -0.052],
       rot: [0.1, -0.2, 0.35],
-      scale: [0.052 * armScale, 0.034 * armScale, 0.026 * armScale],
+      scale: [0.05 * armScale, 0.033 * armScale, 0.025 * armScale],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.48,
+      taperBottom: 0.48
     });
 
-    // --- 7. ARMS IN HORIZONTAL T-POSE (BICEPS, BRACHIALIS, TRICEPS, FOREARMS) ---
-    const upperArmX = shoulderX + 0.145 * armScale;
-    const elbowX = shoulderX + 0.275 * armScale;
-    const forearmX = shoulderX + 0.395 * armScale;
-    const handX = shoulderX + 0.515 * armScale;
+    // --- 7. ARMS IN HORIZONTAL T-POSE ---
+    const upperArmX = shoulderX + 0.142 * armScale;
+    const elbowX = shoulderX + 0.272 * armScale;
+    const forearmX = shoulderX + 0.392 * armScale;
+    const handX = shoulderX + 0.512 * armScale;
 
-    // Biceps Long Head (Outer/Upper Peak in T-Pose)
+    // Biceps Brachii (Long Head)
     addMusclePart(bodyGroup, {
       key: "biceps_long_head",
-      pos: [upperArmX, shY + 0.014, 0.024],
-      rot: [0, 0.08, 0],
-      scale: [0.095 * armScale, 0.032 * armScale, 0.03 * armScale],
+      pos: [upperArmX, shY + 0.014, 0.023],
+      rot: [0, 0.06, 0],
+      scale: [0.094 * armScale, 0.031 * armScale, 0.029 * armScale],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.42,
+      taperBottom: 0.42
     });
 
-    // Biceps Short Head (Inner Biceps Belly)
+    // Biceps Brachii (Short Head)
     addMusclePart(bodyGroup, {
       key: "biceps_short_head",
-      pos: [upperArmX - 0.005, shY - 0.006, 0.028],
-      rot: [0, -0.06, 0],
-      scale: [0.09 * armScale, 0.028 * armScale, 0.028 * armScale],
+      pos: [upperArmX - 0.005, shY - 0.006, 0.027],
+      rot: [0, -0.05, 0],
+      scale: [0.088 * armScale, 0.027 * armScale, 0.027 * armScale],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.42,
+      taperBottom: 0.42
     });
 
-    // Brachialis (Deep Lateral Wedge between Biceps & Triceps)
+    // Brachialis
     addMusclePart(bodyGroup, {
       key: "brachialis",
-      pos: [upperArmX + 0.015, shY + 0.018, 0.002],
+      pos: [upperArmX + 0.014, shY + 0.017, 0.002],
       rot: [0, 0, 0],
-      scale: [0.082 * armScale, 0.026 * armScale, 0.028 * armScale],
+      scale: [0.082 * armScale, 0.025 * armScale, 0.027 * armScale],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.4,
+      taperBottom: 0.4
     });
 
-    // Triceps Long Head (Lower/Inner Sweep in T-Pose)
+    // Triceps (Long Head)
     addMusclePart(bodyGroup, {
       key: "triceps_long_head",
-      pos: [upperArmX - 0.008, shY - 0.018, -0.022],
+      pos: [upperArmX - 0.008, shY - 0.018, -0.021],
       rot: [0, 0, 0],
-      scale: [0.098 * armScale, 0.034 * armScale, 0.032 * armScale],
+      scale: [0.096 * armScale, 0.033 * armScale, 0.031 * armScale],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.38,
+      taperBottom: 0.45
     });
 
-    // Triceps Lateral & Medial Heads (Outer Horseshoe)
+    // Triceps (Lateral & Medial Heads)
     addMusclePart(bodyGroup, {
       key: "triceps_lateral_medial",
-      pos: [upperArmX + 0.012, shY + 0.004, -0.028],
+      pos: [upperArmX + 0.012, shY + 0.004, -0.027],
       rot: [0, 0, 0],
-      scale: [0.092 * armScale, 0.03 * armScale, 0.028 * armScale],
+      scale: [0.09 * armScale, 0.029 * armScale, 0.027 * armScale],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.4,
+      taperBottom: 0.42
     });
 
-    // Elbow joint tendon cap
-    addStaticPart(bodyGroup, { pos: [elbowX, shY, 0], scale: [0.032, 0.028, 0.028], mat: jointMat, mirrorX: true });
+    // Elbow Tendon Complex
+    addStructuralPart(bodyGroup, { pos: [elbowX, shY, 0], scale: [0.03, 0.026, 0.026], mat: fasciaMat, mirrorX: true });
 
-    // Brachioradialis & Forearm Extensors (Top/Outer Forearm)
+    // Brachioradialis & Forearm Extensors
     addMusclePart(bodyGroup, {
       key: "brachioradialis_extensors",
-      pos: [forearmX - 0.01, shY + 0.011, 0.004],
+      pos: [forearmX - 0.01, shY + 0.01, 0.004],
       rot: [0, 0, 0],
-      scale: [0.105 * armScale, 0.027 * armScale, 0.028 * armScale],
+      scale: [0.104 * armScale, 0.026 * armScale, 0.027 * armScale],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.36,
+      taperBottom: 0.48
     });
 
-    // Forearm Flexors (Inner/Bottom Forearm)
+    // Forearm Flexors
     addMusclePart(bodyGroup, {
       key: "forearm_flexors",
-      pos: [forearmX - 0.012, shY - 0.011, 0.008],
+      pos: [forearmX - 0.012, shY - 0.01, 0.007],
       rot: [0, 0, 0],
-      scale: [0.102 * armScale, 0.026 * armScale, 0.027 * armScale],
+      scale: [0.102 * armScale, 0.025 * armScale, 0.026 * armScale],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.36,
+      taperBottom: 0.48
     });
 
-    // Hands (T-Pose open athletic hands)
-    addStaticPart(bodyGroup, { pos: [handX, shY, 0.005], scale: [0.052, 0.016, 0.034], mat: tendonMat, mirrorX: true });
+    // Athletic T-Pose Hands
+    addStructuralPart(bodyGroup, { pos: [handX, shY, 0.004], scale: [0.052, 0.014, 0.032], mat: fasciaMat, mirrorX: true, taperTop: 0.45, taperBottom: 0.72 });
 
     // --- 8. GLUTES & HIP ---
     // Gluteus Maximus
     addMusclePart(bodyGroup, {
       key: "gluteus_maximus",
-      pos: [hipW * 0.68, 1.05, -0.048],
+      pos: [hipW * 0.68, 1.05, -0.046],
       rot: [0.08, -0.18, 0],
-      scale: [hipW * 0.72, 0.088, 0.058],
+      scale: [hipW * 0.72, 0.088, 0.056],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.6,
+      taperBottom: 0.55
     });
 
-    // Gluteus Medius & Minimus (Upper/Outer Hip Shelf)
+    // Gluteus Medius & Minimus
     addMusclePart(bodyGroup, {
       key: "gluteus_medius",
-      pos: [hipW * 0.96, 1.135, -0.024],
-      rot: [0, -0.25, -0.15],
-      scale: [0.038 * (isMale ? 1.0 : 1.14), 0.058, 0.048],
+      pos: [hipW * 0.96, 1.135, -0.022],
+      rot: [0, -0.25, -0.14],
+      scale: [0.038 * (isMale ? 1.0 : 1.14), 0.058, 0.046],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.55,
+      taperBottom: 0.5
     });
 
     // Hip Flexors (Iliopsoas & TFL)
     addMusclePart(bodyGroup, {
       key: "hip_flexors_tfl",
-      pos: [hipW * 0.92, 1.11, 0.038],
-      rot: [0.15, 0.25, -0.18],
-      scale: [0.032, 0.068, 0.034],
+      pos: [hipW * 0.92, 1.11, 0.036],
+      rot: [0.14, 0.25, -0.18],
+      scale: [0.031, 0.068, 0.033],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.48,
+      taperBottom: 0.42
     });
 
     // --- 9. UPPER LEGS (QUADS, ADDUCTORS, HAMSTRINGS) ---
-    const thighX = isMale ? 0.105 : 0.102;
+    const thighX = isMale ? 0.104 : 0.101;
 
-    // Adductors (Inner Thigh)
+    // Adductors
     addMusclePart(bodyGroup, {
       key: "adductors",
       pos: [thighX * 0.56, 0.88, 0.004],
       rot: [0, 0, 0.14],
-      scale: [0.038 * legScale, 0.155, 0.048 * legScale],
+      scale: [0.038 * legScale, 0.156, 0.047 * legScale],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.58,
+      taperBottom: 0.35
     });
 
-    // Rectus Femoris (Central Quad)
+    // Rectus Femoris
     addMusclePart(bodyGroup, {
       key: "rectus_femoris",
-      pos: [thighX, 0.84, 0.046],
+      pos: [thighX, 0.84, 0.045],
       rot: [0.04, 0, 0],
-      scale: [0.036 * legScale, 0.175, 0.034 * legScale],
+      scale: [0.035 * legScale, 0.176, 0.033 * legScale],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.42,
+      taperBottom: 0.38
     });
 
     // Vastus Lateralis (Outer Quad Sweep)
     addMusclePart(bodyGroup, {
       key: "vastus_lateralis",
-      pos: [thighX + 0.036 * legScale, 0.83, 0.015],
+      pos: [thighX + 0.035 * legScale, 0.83, 0.015],
       rot: [0.02, 0.1, -0.05],
-      scale: [0.042 * legScale, 0.175, 0.048 * legScale],
+      scale: [0.041 * legScale, 0.176, 0.047 * legScale],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.44,
+      taperBottom: 0.4
     });
 
     // Vastus Medialis (VMO Inner Knee Teardrop)
     addMusclePart(bodyGroup, {
       key: "vastus_medialis",
-      pos: [thighX - 0.028 * legScale, 0.72, 0.034],
+      pos: [thighX - 0.028 * legScale, 0.72, 0.033],
       rot: [0.05, -0.15, 0.12],
-      scale: [0.032 * legScale, 0.088, 0.034 * legScale],
+      scale: [0.031 * legScale, 0.088, 0.033 * legScale],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.38,
+      taperBottom: 0.52
     });
 
-    // Hamstrings (Biceps Femoris & Semitendinosus)
+    // Hamstrings
     addMusclePart(bodyGroup, {
       key: "hamstrings",
-      pos: [thighX, 0.84, -0.042],
+      pos: [thighX, 0.84, -0.041],
       rot: [-0.03, 0, 0],
-      scale: [0.054 * legScale, 0.175, 0.044 * legScale],
+      scale: [0.053 * legScale, 0.176, 0.043 * legScale],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.45,
+      taperBottom: 0.42
     });
 
-    // Knee Joint Tendon Complex
-    addStaticPart(bodyGroup, { pos: [thighX, 0.59, 0.012], scale: [0.044, 0.042, 0.046], mat: tendonMat, mirrorX: true });
+    // Patella / Knee Tendon Complex
+    addStructuralPart(bodyGroup, { pos: [thighX, 0.59, 0.012], scale: [0.043, 0.042, 0.045], mat: fasciaMat, mirrorX: true });
 
     // --- 10. LOWER LEGS (TIBIALIS ANTERIOR, GASTROCNEMIUS, SOLEUS) ---
-    // Tibialis Anterior (Front Shin)
+    // Tibialis Anterior
     addMusclePart(bodyGroup, {
       key: "tibialis_anterior",
-      pos: [thighX + 0.012, 0.37, 0.028],
+      pos: [thighX + 0.012, 0.37, 0.027],
       rot: [0.02, 0.1, 0],
-      scale: [0.024 * legScale, 0.145, 0.026 * legScale],
+      scale: [0.023 * legScale, 0.146, 0.025 * legScale],
       tint: cBright,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.48,
+      taperBottom: 0.34
     });
 
     // Gastrocnemius (Upper Diamond Calf)
     addMusclePart(bodyGroup, {
       key: "gastrocnemius",
-      pos: [thighX, 0.43, -0.032],
+      pos: [thighX, 0.43, -0.031],
       rot: [-0.04, 0, 0],
-      scale: [0.046 * legScale, 0.105, 0.042 * legScale],
+      scale: [0.045 * legScale, 0.106, 0.041 * legScale],
       tint: cMid,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.45,
+      taperBottom: 0.38
     });
 
     // Soleus (Lower & Deep Calf)
     addMusclePart(bodyGroup, {
       key: "soleus",
-      pos: [thighX, 0.29, -0.022],
+      pos: [thighX, 0.29, -0.021],
       rot: [-0.02, 0, 0],
-      scale: [0.038 * legScale, 0.115, 0.034 * legScale],
+      scale: [0.037 * legScale, 0.116, 0.033 * legScale],
       tint: cDeep,
-      mirrorX: true
+      mirrorX: true,
+      taperTop: 0.55,
+      taperBottom: 0.34
     });
 
     // Achilles Tendon & Feet
-    addStaticPart(bodyGroup, { pos: [thighX, 0.12, -0.02], scale: [0.022, 0.075, 0.024], mat: tendonMat, mirrorX: true });
-    addStaticPart(bodyGroup, { pos: [thighX, 0.035, 0.038], scale: [0.038, 0.028, 0.095], mat: tendonMat, mirrorX: true });
+    addStructuralPart(bodyGroup, { pos: [thighX, 0.12, -0.02], scale: [0.021, 0.075, 0.023], mat: fasciaMat, mirrorX: true, taperTop: 0.6, taperBottom: 0.5 });
+    addStructuralPart(bodyGroup, { pos: [thighX, 0.032, 0.038], scale: [0.037, 0.026, 0.096], mat: fasciaMat, mirrorX: true, taperTop: 0.5, taperBottom: 0.65 });
 
     scene.add(bodyGroup);
 
-    // Re-apply selection highlight if a muscle was already selected
     if (state.selectedMuscleKey) {
       highlightMuscleByKey(state.selectedMuscleKey, false);
     }
   }
 
-  // Highlight all meshes matching muscleKey (both left & right sides glow subtly, tapped mesh gets anchor)
   function highlightMuscleByKey(muscleKey, resetCameraFocus = false) {
     const accentHex = state.gender === "male" ? 0x38bdf8 : 0xf472b6;
     let firstMatchedMesh = null;
@@ -634,7 +787,7 @@
       if (m.userData.muscleKey === muscleKey) {
         if (!firstMatchedMesh) firstMatchedMesh = m;
         m.material.emissive.setHex(accentHex);
-        m.material.emissiveIntensity = 0.58;
+        m.material.emissiveIntensity = 0.62;
       } else {
         m.material.emissive.setHex(0x000000);
         m.material.emissiveIntensity = 0.0;
@@ -649,16 +802,14 @@
     if (resetCameraFocus && firstMatchedMesh) {
       const worldCenter = new THREE.Vector3();
       firstMatchedMesh.getWorldPosition(worldCenter);
-      // Orient camera to front or back depending on Z position of muscle
       const isBackMuscle = worldCenter.z < -0.015;
       animateCameraTo(
-        new THREE.Vector3(worldCenter.x * 0.35, worldCenter.y, isBackMuscle ? -2.75 : 2.75),
+        new THREE.Vector3(worldCenter.x * 0.35, worldCenter.y, isBackMuscle ? -2.65 : 2.65),
         new THREE.Vector3(0, worldCenter.y, 0)
       );
     }
   }
 
-  // Render Muscle Card & Ranked Exercise List
   function renderMuscleCard() {
     const key = state.selectedMuscleKey;
     if (!key || !MUSCLE_DB[key]) {
@@ -711,7 +862,7 @@
     hintPill.classList.add("hidden");
   }
 
-  // Raycasting for Tap / Click Selection (distinguishing tap vs drag)
+  // Raycasting for Tap / Click Selection
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let pointerDownPos = { x: 0, y: 0, time: 0 };
@@ -726,7 +877,6 @@
     const dist = Math.hypot(dx, dy);
     const dt = performance.now() - pointerDownPos.time;
 
-    // Only treat clean taps/clicks as muscle selections
     if (dist > 8 || dt > 450) return;
 
     const rect = renderer.domElement.getBoundingClientRect();
@@ -750,7 +900,6 @@
     }
   });
 
-  // Artistic 3D-to-2D Tether Line Updater
   function hideTether() {
     tetherSvg.style.opacity = "0";
   }
@@ -761,7 +910,6 @@
       return;
     }
 
-    // Project 3D hit point on muscle to 2D screen coordinates
     const worldPt = state.localHitPoint.clone();
     state.selectedMesh.localToWorld(worldPt);
     const projected = worldPt.project(camera);
@@ -769,7 +917,6 @@
     const sx = (projected.x * 0.5 + 0.5) * window.innerWidth;
     const sy = (-projected.y * 0.5 + 0.5) * window.innerHeight;
 
-    // Card anchor point (top-center on mobile, left/right edge on desktop)
     const cardRect = muscleCard.getBoundingClientRect();
     let cx, cy;
 
@@ -781,7 +928,6 @@
       cy = cardRect.top;
     }
 
-    // Create sleek 2-segment angled sci-fi elbow callout line
     const midX = sx + (cx - sx) * 0.45;
     const midY = sy + (cy - sy) * 0.25;
     const points = `${sx.toFixed(1)},${sy.toFixed(1)} ${midX.toFixed(1)},${midY.toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}`;
@@ -799,7 +945,6 @@
     tetherCardDot.setAttribute("cy", cy.toFixed(1));
   }
 
-  // Smooth Camera Transitions
   let camAnim = null;
 
   function animateCameraTo(targetPos, lookAtPos) {
@@ -813,11 +958,11 @@
   }
 
   const CAM_VIEWS = {
-    front: { pos: new THREE.Vector3(0, 1.08, 4.35), target: new THREE.Vector3(0, 1.04, 0) },
-    back: { pos: new THREE.Vector3(0, 1.08, -4.35), target: new THREE.Vector3(0, 1.04, 0) },
-    head: { pos: new THREE.Vector3(0.25, 1.78, 1.55), target: new THREE.Vector3(0, 1.74, 0) },
-    legs: { pos: new THREE.Vector3(0.2, 0.58, 2.35), target: new THREE.Vector3(0, 0.55, 0) },
-    reset: { pos: new THREE.Vector3(0, 1.08, 4.35), target: new THREE.Vector3(0, 1.04, 0) }
+    front: { pos: new THREE.Vector3(0, 1.06, 4.15), target: new THREE.Vector3(0, 1.03, 0) },
+    back: { pos: new THREE.Vector3(0, 1.06, -4.15), target: new THREE.Vector3(0, 1.03, 0) },
+    head: { pos: new THREE.Vector3(0.24, 1.78, 1.48), target: new THREE.Vector3(0, 1.74, 0) },
+    legs: { pos: new THREE.Vector3(0.18, 0.56, 2.25), target: new THREE.Vector3(0, 0.54, 0) },
+    reset: { pos: new THREE.Vector3(0, 1.06, 4.15), target: new THREE.Vector3(0, 1.03, 0) }
   };
 
   document.querySelectorAll(".cam-btn").forEach((btn) => {
@@ -830,7 +975,6 @@
     });
   });
 
-  // Gender Tab Switching (Male = Bluish, Female = Pinkish, Dark Background)
   function setGender(gender) {
     state.gender = gender;
     document.body.classList.remove("theme-male", "theme-female");
@@ -841,9 +985,10 @@
 
     const accentHex = gender === "male" ? 0x38bdf8 : 0xf472b6;
     rimLight.color.setHex(accentHex);
+    secondaryRim.color.setHex(accentHex);
     ringMat.color.setHex(accentHex);
+    innerRingMat.color.setHex(accentHex);
 
-    // Preserve currently selected muscle key across gender switch
     const prevKey = state.selectedMuscleKey;
     state.selectedMesh = null;
     buildHeroicBody(gender);
@@ -857,7 +1002,6 @@
   document.getElementById("tab-male").addEventListener("click", () => setGender("male"));
   document.getElementById("tab-female").addEventListener("click", () => setGender("female"));
 
-  // Gym vs Home Switcher
   document.querySelectorAll(".env-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.env = btn.dataset.env;
@@ -867,7 +1011,6 @@
     });
   });
 
-  // Close Card Button
   document.getElementById("btn-close-card").addEventListener("click", () => {
     state.selectedMuscleKey = null;
     state.selectedMesh = null;
@@ -875,7 +1018,6 @@
     renderMuscleCard();
   });
 
-  // Bilingual Toggle (English / Arabic with RTL support)
   function applyLanguage(lang) {
     state.lang = lang;
     const s = UI_STRINGS[lang];
@@ -905,7 +1047,6 @@
     applyLanguage(state.lang === "en" ? "ar" : "en");
   });
 
-  // Muscle Search Drawer
   function renderSearchResults(query) {
     const q = (query || "").trim().toLowerCase();
     const lang = state.lang;
@@ -948,14 +1089,12 @@
 
   searchInput.addEventListener("input", (e) => renderSearchResults(e.target.value));
 
-  // Window Resize
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // Initialize Body & Animation Loop
   buildHeroicBody("male");
   applyLanguage("en");
 
@@ -966,13 +1105,12 @@
     const dt = clock.getDelta();
     const elapsed = clock.getElapsedTime();
 
-    // Subtle heroic breathing & floating energy ring
     if (bodyGroup) {
-      bodyGroup.position.y = Math.sin(elapsed * 1.6) * 0.008;
+      bodyGroup.position.y = Math.sin(elapsed * 1.6) * 0.007;
     }
-    pedestalRing.scale.setScalar(1 + Math.sin(elapsed * 2.2) * 0.025);
+    pedestalRing.scale.setScalar(1 + Math.sin(elapsed * 2.2) * 0.022);
+    innerPedestalRing.scale.setScalar(1 - Math.sin(elapsed * 2.2) * 0.018);
 
-    // Smooth camera transitions
     if (camAnim) {
       camAnim.t = Math.min(1, camAnim.t + dt * 2.6);
       const ease = 1 - Math.pow(1 - camAnim.t, 3);
@@ -988,7 +1126,6 @@
 
   animate();
 
-  // Register Service Worker for Offline iPhone PWA Support
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
